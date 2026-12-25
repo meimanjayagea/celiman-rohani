@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
 private val Context.sabdaDataStore: DataStore<Preferences> by preferencesDataStore(name = "sabda_preferences")
 
 data class SabdaUserPrefs(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val selectedVersion: String = "TB",
     val fontSizeSp: Float = 18f,
     val audioSpeechRate: Float = 0.92f,
@@ -42,8 +42,8 @@ class SabdaPreferences(private val context: Context) {
     }
 
     val prefsFlow: Flow<SabdaUserPrefs> = context.sabdaDataStore.data.map { prefs ->
-        val modeName = prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.name
-        val mode = runCatching { ThemeMode.valueOf(modeName) }.getOrDefault(ThemeMode.SYSTEM)
+        val modeName = prefs[Keys.THEME_MODE] ?: ThemeMode.DARK.name
+        val mode = runCatching { ThemeMode.valueOf(modeName) }.getOrDefault(ThemeMode.DARK)
         SabdaUserPrefs(
             themeMode = mode,
             selectedVersion = prefs[Keys.SELECTED_VERSION] ?: "TB",

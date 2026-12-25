@@ -118,13 +118,16 @@ fun DevotionDetailScreen(
                     .padding(20.dp)
             ) {
                 Surface(
-                    color = Color(0xD9FFFFFF),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
                     shape = RoundedCornerShape(999.dp)
                 ) {
                     Text(
-                        text = "${stringResource(R.string.home_devotion_daily)} • ${devotion.themeTag}",
+                        text = listOfNotNull(
+                            devotion.themeTag,
+                            devotion.referenceLabel.takeIf { it.isNotBlank() }
+                        ).joinToString(" • "),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF1E3A2F),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -132,8 +135,15 @@ fun DevotionDetailScreen(
                 Text(
                     text = devotion.title,
                     style = MaterialTheme.typography.headlineLarge,
-                    color = Color(0xFFFBF8F2)
+                    color = Color(0xFFECF4FF)
                 )
+                if (devotion.storyCharacter.isNotBlank()) {
+                    Text(
+                        text = "Tokoh: ${devotion.storyCharacter}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
 
@@ -143,6 +153,32 @@ fun DevotionDetailScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (devotion.moralLesson.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                    border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "PELAJARAN UTAMA",
+                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "“${devotion.moralLesson}”",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = LoraFontFamily,
+                                fontStyle = FontStyle.Italic
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+
             // Scripture citation box
             if (verses.isNotEmpty()) {
                 val rangeLabel = if (devotion.verseStart == devotion.verseEnd) {

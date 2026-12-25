@@ -6,7 +6,7 @@
     <string name="nav_home">Beranda</string>
     <string name="nav_bible">Alkitab</string>
     <string name="nav_search">Cari</string>
-    <string name="nav_plans">Rencana</string>
+    <string name="nav_plans">Doa &amp; Kisah</string>
     <string name="nav_saved">Tersimpan</string>
 
     <!-- Common Actions -->
@@ -42,7 +42,7 @@
 
     <!-- Home -->
     <string name="home_verse_of_day">Ayat Hari Ini</string>
-    <string name="home_devotion_daily">Renungan Harian</string>
+    <string name="home_devotion_daily">Renungan Cerita Alkitab</string>
     <string name="home_last_read">Terakhir Dibaca</string>
     <string name="home_offline_badge">Offline Siap • 8 Versi</string>
     <string name="home_quick_topics">Jelajahi Topik</string>
@@ -79,7 +79,7 @@
     <string name="search_prompt_desc">Cari ayat di TB, TL, BIS, KJV, Nias, Jawa, Sunda, &amp; Batak tanpa internet.</string>
 
     <!-- Plans -->
-    <string name="plans_title">Rencana Bacaan</string>
+    <string name="plans_title">Doa &amp; Kisah</string>
     <string name="plans_progress">%1$d dari %2$d hari selesai</string>
     <string name="plans_mark_done">Tandai Selesai</string>
     <string name="plans_completed">Selesai</string>
@@ -114,6 +114,7 @@
     <!-- Share Card Studio -->
     <string name="share_title">Desain Kartu Ayat</string>
     <string name="share_background">Pilih Latar</string>
+    <string name="share_bg_neon">Biru Neon</string>
     <string name="share_bg_dawn">Fajar Tenang</string>
     <string name="share_bg_olive">Zaitun Lembut</string>
     <string name="share_bg_night">Malam Teduh</string>

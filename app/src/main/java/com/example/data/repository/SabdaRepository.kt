@@ -9,6 +9,7 @@ import com.example.data.local.BookmarkEntity
 import com.example.data.local.DevotionEntity
 import com.example.data.local.FavoriteVerseEntity
 import com.example.data.local.HighlightColors
+import com.example.data.local.PrayerEntity
 import com.example.data.local.ReadingHistoryEntity
 import com.example.data.local.ReadingPlanDayEntity
 import com.example.data.local.ReadingPlanEntity
@@ -38,6 +39,7 @@ class SabdaRepository(
     val plans: Flow<List<ReadingPlanEntity>> = userActivityDao.observePlans()
     val allPlanDays: Flow<List<ReadingPlanDayEntity>> = userActivityDao.observeAllPlanDays()
     val devotions: Flow<List<DevotionEntity>> = userActivityDao.observeDevotions()
+    val prayers: Flow<List<PrayerEntity>> = userActivityDao.observePrayers()
     val totalVerseCount: Flow<Int> = bibleDao.observeTotalVerseCount()
     val populatedBookCount: Flow<Int> = bibleDao.observePopulatedBookCount()
 
@@ -245,6 +247,33 @@ class SabdaRepository(
 
     suspend fun markDevotionRead(devotionId: Int, isRead: Boolean) {
         userActivityDao.setDevotionRead(devotionId, isRead)
+    }
+
+    // Prayers
+    suspend fun setPrayerFavorite(prayerId: Long, isFavorite: Boolean) {
+        userActivityDao.setPrayerFavorite(prayerId, isFavorite)
+    }
+
+    suspend fun incrementPrayerAmen(prayerId: Long) {
+        userActivityDao.incrementPrayerAmen(prayerId)
+    }
+
+    suspend fun addCustomPrayer(title: String, category: String, verseRef: String, body: String) {
+        userActivityDao.insertPrayer(
+            PrayerEntity(
+                title = title.trim(),
+                category = category.trim().ifEmpty { "Pribadi" },
+                verseRef = verseRef.trim(),
+                body = body.trim(),
+                isCustom = true,
+                isFavorite = true,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    suspend fun deletePrayer(prayerId: Long) {
+        userActivityDao.deletePrayer(prayerId)
     }
 
     // Preferences

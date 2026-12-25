@@ -101,4 +101,26 @@ interface UserActivityDao {
 
     @Query("SELECT COUNT(*) FROM devotions")
     suspend fun getDevotionCountSync(): Int
+
+    // Prayers
+    @Query("SELECT * FROM prayers ORDER BY is_favorite DESC, is_custom DESC, id ASC")
+    fun observePrayers(): Flow<List<PrayerEntity>>
+
+    @Query("UPDATE prayers SET is_favorite = :isFavorite WHERE id = :prayerId")
+    suspend fun setPrayerFavorite(prayerId: Long, isFavorite: Boolean)
+
+    @Query("UPDATE prayers SET amen_count = amen_count + 1 WHERE id = :prayerId")
+    suspend fun incrementPrayerAmen(prayerId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPrayer(prayer: PrayerEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPrayers(prayers: List<PrayerEntity>)
+
+    @Query("DELETE FROM prayers WHERE id = :prayerId")
+    suspend fun deletePrayer(prayerId: Long)
+
+    @Query("SELECT COUNT(*) FROM prayers")
+    suspend fun getPrayerCountSync(): Int
 }

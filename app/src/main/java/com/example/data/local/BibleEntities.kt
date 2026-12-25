@@ -152,6 +152,9 @@ data class DevotionEntity(
     @PrimaryKey val id: Int,
     val title: String,
     @ColumnInfo(name = "theme_tag") val themeTag: String,
+    @ColumnInfo(name = "story_character") val storyCharacter: String = "",
+    @ColumnInfo(name = "reference_label") val referenceLabel: String = "",
+    @ColumnInfo(name = "moral_lesson") val moralLesson: String = "",
     @ColumnInfo(name = "book_id") val bookId: Int,
     val chapter: Int,
     @ColumnInfo(name = "verse_start") val verseStart: Int,
@@ -159,6 +162,19 @@ data class DevotionEntity(
     @ColumnInfo(name = "reflection_body") val reflectionBody: String,
     val prayer: String,
     @ColumnInfo(name = "is_read") val isRead: Boolean = false
+)
+
+@Entity(tableName = "prayers")
+data class PrayerEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val category: String,
+    @ColumnInfo(name = "verse_ref") val verseRef: String,
+    val body: String,
+    @ColumnInfo(name = "is_favorite") val isFavorite: Boolean = false,
+    @ColumnInfo(name = "is_custom") val isCustom: Boolean = false,
+    @ColumnInfo(name = "amen_count") val amenCount: Int = 0,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
 )
 
 object HighlightColors {

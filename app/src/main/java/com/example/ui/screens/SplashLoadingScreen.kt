@@ -18,7 +18,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -68,12 +67,13 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val SanctuaryDeep = Color(0xFF13231A)
-private val SanctuaryMid = Color(0xFF1E3628)
-private val SanctuaryGlow = Color(0xFF2B4D3A)
-private val CandleGold = Color(0xFFE3BE82)
-private val IvoryCream = Color(0xFFFBF8F2)
-private val SoftSageText = Color(0xFFBBD1C3)
+private val ObsidianTop = Color(0xFF0A1426)
+private val ObsidianMid = Color(0xFF070B14)
+private val ObsidianDeep = Color(0xFF04070D)
+private val NeonCyan = Color(0xFF00D4FF)
+private val ElectricBlue = Color(0xFF4F8BFF)
+private val IceWhite = Color(0xFFECF4FF)
+private val SilverBlue = Color(0xFF94B2DB)
 
 private val openingQuotes = listOf(
     "“TUHAN adalah gembalaku, takkan kekurangan aku.”" to "Mazmur 23:1",
@@ -102,12 +102,12 @@ fun SplashLoadingScreen(
         }
     }
 
-    val infinite = rememberInfiniteTransition(label = "splash_ambient")
+    val infinite = rememberInfiniteTransition(label = "splash_neon_ambient")
     val breathScale by infinite.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.07f,
+        initialValue = 0.92f,
+        targetValue = 1.09f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = FastOutSlowInEasing),
+            animation = tween(2400, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "breath_scale"
@@ -116,7 +116,7 @@ fun SplashLoadingScreen(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(3200, easing = LinearEasing),
+            animation = tween(3000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "ripple_phase"
@@ -125,7 +125,7 @@ fun SplashLoadingScreen(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(9000, easing = LinearEasing),
+            animation = tween(8500, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "drift_angle"
@@ -153,22 +153,22 @@ fun SplashLoadingScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(SanctuaryMid, SanctuaryDeep, Color(0xFF0E1A13))
+                    colors = listOf(ObsidianTop, ObsidianMid, ObsidianDeep)
                 )
             )
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .testTag("splash_loading_screen")
     ) {
-        // Ambient golden light halo & softly floating dust motes
+        // Ambient neon blue halo & drifting light particles
         Canvas(modifier = Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2f, size.height * 0.42f)
-            val maxHalo = size.minDimension * 0.56f * breathScale
+            val maxHalo = size.minDimension * 0.62f * breathScale
 
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        SanctuaryGlow.copy(alpha = 0.75f),
-                        CandleGold.copy(alpha = 0.12f),
+                        NeonCyan.copy(alpha = 0.24f),
+                        ElectricBlue.copy(alpha = 0.14f),
                         Color.Transparent
                     ),
                     center = center,
@@ -178,30 +178,30 @@ fun SplashLoadingScreen(
                 center = center
             )
 
-            // Subtle concentric expanding peace rings
+            // Expanding neon pulse rings
             for (i in 0..1) {
                 val p = (ripplePhase + i * 0.5f) % 1f
-                val ringRadius = size.minDimension * (0.19f + p * 0.24f)
-                val ringAlpha = (1f - p) * 0.28f
+                val ringRadius = size.minDimension * (0.19f + p * 0.26f)
+                val ringAlpha = (1f - p) * 0.42f
                 drawCircle(
-                    color = CandleGold.copy(alpha = ringAlpha),
+                    color = if (i == 0) NeonCyan.copy(alpha = ringAlpha) else ElectricBlue.copy(alpha = ringAlpha),
                     radius = ringRadius,
                     center = center,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6f)
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.0f)
                 )
             }
 
-            // Quiet drifting golden motes
-            val moteCount = 8
+            // Floating neon dust motes
+            val moteCount = 10
             for (idx in 0 until moteCount) {
-                val baseAngle = driftAngle * (if (idx % 2 == 0) 1f else -0.7f) + idx * 0.9f
-                val dist = size.minDimension * (0.26f + (idx % 3) * 0.09f)
+                val baseAngle = driftAngle * (if (idx % 2 == 0) 1f else -0.75f) + idx * 0.72f
+                val dist = size.minDimension * (0.25f + (idx % 3) * 0.095f)
                 val x = center.x + cos(baseAngle) * dist
-                val y = center.y + sin(baseAngle * 1.15f) * (dist * 0.9f)
-                val alpha = 0.15f + 0.18f * (0.5f + 0.5f * sin(driftAngle * 2f + idx))
+                val y = center.y + sin(baseAngle * 1.1f) * (dist * 0.92f)
+                val alpha = 0.22f + 0.30f * (0.5f + 0.5f * sin(driftAngle * 2f + idx))
                 drawCircle(
-                    color = CandleGold.copy(alpha = alpha),
-                    radius = if (idx % 3 == 0) 4.2f else 2.6f,
+                    color = if (idx % 2 == 0) NeonCyan.copy(alpha = alpha) else ElectricBlue.copy(alpha = alpha),
+                    radius = if (idx % 3 == 0) 4.4f else 2.8f,
                     center = Offset(x, y)
                 )
             }
@@ -225,8 +225,12 @@ fun SplashLoadingScreen(
                     .scale(emblemScale)
                     .alpha(emblemAlpha)
                     .clip(CircleShape)
-                    .border(1.5.dp, CandleGold.copy(alpha = 0.45f), CircleShape)
-                    .background(SanctuaryMid)
+                    .border(
+                        width = 2.dp,
+                        brush = Brush.linearGradient(listOf(NeonCyan, ElectricBlue)),
+                        shape = CircleShape
+                    )
+                    .background(ObsidianTop)
                     .padding(10.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -254,40 +258,40 @@ fun SplashLoadingScreen(
                         text = "Sabda",
                         style = MaterialTheme.typography.displayLarge.copy(
                             fontFamily = LoraFontFamily,
-                            fontSize = 44.sp,
+                            fontSize = 46.sp,
                             fontWeight = FontWeight.Medium,
-                            letterSpacing = 1.5.sp
+                            letterSpacing = 1.6.sp
                         ),
-                        color = IvoryCream
+                        color = IceWhite
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "FIRMAN TUHAN UNTUK SETIAP HARI",
+                        text = "FIRMAN • DOA • KISAH ALKITAB",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            letterSpacing = 2.2.sp,
-                            fontWeight = FontWeight.Medium
+                            letterSpacing = 2.3.sp,
+                            fontWeight = FontWeight.SemiBold
                         ),
-                        color = CandleGold
+                        color = NeonCyan
                     )
                     Spacer(Modifier.height(14.dp))
                     Box(
                         modifier = Modifier
-                            .width(38.dp)
-                            .height(1.dp)
-                            .background(CandleGold.copy(alpha = 0.45f))
+                            .width(44.dp)
+                            .height(2.dp)
+                            .background(Brush.horizontalGradient(listOf(ElectricBlue, NeonCyan)))
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
                         text = "TB • TL • BIS • KJV • Nias • Jawa • Sunda • Batak",
                         style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.6.sp),
-                        color = SoftSageText.copy(alpha = 0.85f),
+                        color = SilverBlue.copy(alpha = 0.9f),
                         textAlign = TextAlign.Center
                     )
                 }
             }
         }
 
-        // Bottom Inspirational Quote + Animated Gold Progress Indicator
+        // Bottom Inspirational Quote + Glowing Neon Blue Progress Bar
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -312,36 +316,35 @@ fun SplashLoadingScreen(
                             fontStyle = FontStyle.Italic,
                             lineHeight = 22.sp
                         ),
-                        color = IvoryCream.copy(alpha = 0.88f),
+                        color = IceWhite.copy(alpha = 0.9f),
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "— $ref",
                         style = MaterialTheme.typography.labelSmall,
-                        color = CandleGold.copy(alpha = 0.85f)
+                        color = NeonCyan.copy(alpha = 0.9f)
                     )
                 }
             }
 
             Spacer(Modifier.height(26.dp))
 
-            // Smooth golden progress track
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.76f)
-                    .height(4.dp)
+                    .height(5.dp)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(Color.White.copy(alpha = 0.14f))
+                    .background(Color(0xFF1A2942))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(animatedProgress)
-                        .height(4.dp)
+                        .height(5.dp)
                         .clip(RoundedCornerShape(999.dp))
                         .background(
                             Brush.horizontalGradient(
-                                listOf(Color(0xFFC59B56), CandleGold, Color(0xFFF6E3BD))
+                                listOf(ElectricBlue, NeonCyan, Color(0xFFBDF5FF))
                             )
                         )
                 )
@@ -357,7 +360,7 @@ fun SplashLoadingScreen(
                 Text(
                     text = status,
                     style = MaterialTheme.typography.labelSmall,
-                    color = SoftSageText.copy(alpha = 0.9f),
+                    color = SilverBlue,
                     textAlign = TextAlign.Center
                 )
             }

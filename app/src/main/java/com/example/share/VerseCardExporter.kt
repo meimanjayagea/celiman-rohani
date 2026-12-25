@@ -28,6 +28,20 @@ enum class ShareCardStyle(
     val isDarkText: Boolean,
     val scrimColor: Int
 ) {
+    NEON(
+        id = "neon",
+        labelRes = R.string.share_bg_neon,
+        drawableRes = null,
+        isDarkText = false,
+        scrimColor = 0x00000000
+    ),
+    NIGHT(
+        id = "night",
+        labelRes = R.string.share_bg_night,
+        drawableRes = R.drawable.img_share_night_1798199953497,
+        isDarkText = false,
+        scrimColor = 0x55060C18
+    ),
     DAWN(
         id = "dawn",
         labelRes = R.string.share_bg_dawn,
@@ -41,13 +55,6 @@ enum class ShareCardStyle(
         drawableRes = R.drawable.img_share_olive_1798199954138,
         isDarkText = true,
         scrimColor = 0x22FFFFFF
-    ),
-    NIGHT(
-        id = "night",
-        labelRes = R.string.share_bg_night,
-        drawableRes = R.drawable.img_share_night_1798199953497,
-        isDarkText = false,
-        scrimColor = 0x550C1216
     ),
     PARCHMENT(
         id = "parchment",
@@ -135,6 +142,27 @@ object VerseCardExporter {
             }
             val scrimPaint = Paint().apply { color = style.scrimColor }
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), scrimPaint)
+        } else if (style == ShareCardStyle.NEON) {
+            val gradient = LinearGradient(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                intArrayOf(
+                    Color.parseColor("#04070E"),
+                    Color.parseColor("#0A1730"),
+                    Color.parseColor("#0B2A4A")
+                ),
+                null,
+                Shader.TileMode.CLAMP
+            )
+            val bgPaint = Paint().apply { shader = gradient }
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
+
+            val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#00D4FF")
+                alpha = 185
+                strokeWidth = 4f
+                this.style = Paint.Style.STROKE
+            }
+            canvas.drawRect(72f, 72f, width - 72f, height - 72f, borderPaint)
         } else {
             val gradient = LinearGradient(
                 0f, 0f, width.toFloat(), height.toFloat(),
@@ -149,7 +177,6 @@ object VerseCardExporter {
             val bgPaint = Paint().apply { shader = gradient }
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
-            // Subtle classic hairline frame
             val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#9E7234")
                 alpha = 90
@@ -159,9 +186,13 @@ object VerseCardExporter {
             canvas.drawRect(76f, 76f, width - 76f, height - 76f, borderPaint)
         }
 
-        val textColor = if (style.isDarkText) Color.parseColor("#1E2822") else Color.parseColor("#F8F4EC")
-        val accentColor = if (style.isDarkText) Color.parseColor("#8A622B") else Color.parseColor("#E2BE83")
-        val mutedColor = if (style.isDarkText) Color.parseColor("#4B473F") else Color.parseColor("#D5CEC2")
+        val textColor = if (style.isDarkText) Color.parseColor("#1E2822") else Color.parseColor("#ECF4FF")
+        val accentColor = when {
+            style == ShareCardStyle.NEON -> Color.parseColor("#00D4FF")
+            style.isDarkText -> Color.parseColor("#006BD6")
+            else -> Color.parseColor("#7CE8FF")
+        }
+        val mutedColor = if (style.isDarkText) Color.parseColor("#4B5E7A") else Color.parseColor("#9CB8DE")
 
         val loraTypeface: Typeface =
             ResourcesCompat.getFont(context, R.font.lora) ?: Typeface.SERIF

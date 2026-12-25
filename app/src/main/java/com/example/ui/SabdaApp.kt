@@ -13,13 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Search
@@ -81,7 +81,7 @@ private val mainDestinations = listOf(
     NavDestinationItem(MainTab.HOME, R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
     NavDestinationItem(MainTab.BIBLE, R.string.nav_bible, Icons.Rounded.MenuBook, Icons.Outlined.MenuBook, "nav_bible"),
     NavDestinationItem(MainTab.SEARCH, R.string.nav_search, Icons.Rounded.Search, Icons.Outlined.Search, "nav_search"),
-    NavDestinationItem(MainTab.PLANS, R.string.nav_plans, Icons.Rounded.CalendarToday, Icons.Outlined.CalendarToday, "nav_plans"),
+    NavDestinationItem(MainTab.PLANS, R.string.nav_plans, Icons.Rounded.AutoStories, Icons.Outlined.AutoStories, "nav_plans"),
     NavDestinationItem(MainTab.SAVED, R.string.nav_saved, Icons.Rounded.Bookmark, Icons.Outlined.BookmarkBorder, "nav_saved")
 )
 
@@ -132,6 +132,7 @@ fun SabdaApp(viewModel: SabdaViewModel) {
     val plans by viewModel.plans.collectAsStateWithLifecycle()
     val allPlanDays by viewModel.allPlanDays.collectAsStateWithLifecycle()
     val devotions by viewModel.devotions.collectAsStateWithLifecycle()
+    val prayers by viewModel.prayers.collectAsStateWithLifecycle()
     val todayDevotion by viewModel.todayDevotion.collectAsStateWithLifecycle()
     val verseOfDay by viewModel.verseOfDay.collectAsStateWithLifecycle()
     val audioState by viewModel.audioState.collectAsStateWithLifecycle()
@@ -325,6 +326,7 @@ fun SabdaApp(viewModel: SabdaViewModel) {
                                             verseOfDay = verseOfDay,
                                             isVerseOfDayFavorite = vodFav,
                                             todayDevotion = todayDevotion,
+                                            featuredPrayers = prayers,
                                             firstPlan = firstPlan,
                                             firstPlanDays = firstPlanDays,
                                             onToggleTheme = { viewModel.cycleQuickTheme() },
@@ -333,6 +335,7 @@ fun SabdaApp(viewModel: SabdaViewModel) {
                                                 viewModel.navigateToPassage(prefs.lastReadBookId, prefs.lastReadChapter)
                                             },
                                             onOpenDevotion = { viewModel.openDevotion(it) },
+                                            onOpenPrayers = { viewModel.selectTab(MainTab.PLANS) },
                                             onListenVerseOfDay = {
                                                 verseOfDay?.let { v ->
                                                     viewModel.playSingleVerse(
@@ -421,9 +424,31 @@ fun SabdaApp(viewModel: SabdaViewModel) {
 
                                     MainTab.PLANS -> {
                                         PlansScreen(
+                                            prayers = prayers,
                                             plans = plans,
                                             allPlanDays = allPlanDays,
                                             devotions = devotions,
+                                            onTogglePrayerFavorite = { viewModel.togglePrayerFavorite(it) },
+                                            onSayAmen = { viewModel.sayAmen(it) },
+                                            onListenPrayer = { p ->
+                                                viewModel.playSingleVerse(p.title, "TB", 1, "${p.title}. ${p.body}")
+                                            },
+                                            onCopyPrayer = { p ->
+                                                viewModel.copyVerseText(context, p.body, p.title, p.category)
+                                            },
+                                            onSharePrayerCard = { p ->
+                                                viewModel.openShareCard(
+                                                    ShareCardPayload(
+                                                        verseText = p.body,
+                                                        reference = p.title,
+                                                        versionCode = p.verseRef.ifBlank { p.category }
+                                                    )
+                                                )
+                                            },
+                                            onAddCustomPrayer = { title, cat, ref, body ->
+                                                viewModel.addCustomPrayer(title, cat, ref, body)
+                                            },
+                                            onDeleteCustomPrayer = { viewModel.deleteCustomPrayer(it) },
                                             onToggleDayCompleted = { viewModel.togglePlanDayCompleted(it) },
                                             onOpenPassage = { bId, ch -> viewModel.navigateToPassage(bId, ch) },
                                             onOpenDevotion = { viewModel.openDevotion(it) }

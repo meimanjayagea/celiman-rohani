@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -210,14 +211,16 @@ fun ShareCardScreen(
             )
             Spacer(Modifier.height(10.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ShareCardStyle.entries.forEach { style ->
                     val isSelected = selectedStyle == style
                     Column(
                         modifier = Modifier
-                            .weight(1f)
+                            .width(76.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { selectedStyle = style }
                             .testTag("share_bg_${style.id}"),
@@ -244,6 +247,16 @@ fun ShareCardScreen(
                                     error = p,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
+                                )
+                            } else if (style == ShareCardStyle.NEON) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.linearGradient(
+                                                listOf(Color(0xFF04070E), Color(0xFF0B2A4A))
+                                            )
+                                        )
                                 )
                             } else {
                                 Box(

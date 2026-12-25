@@ -16,6 +16,7 @@ import com.example.data.local.BibleVersionEntity
 import com.example.data.local.BookmarkEntity
 import com.example.data.local.DevotionEntity
 import com.example.data.local.FavoriteVerseEntity
+import com.example.data.local.PrayerEntity
 import com.example.data.local.ReadingHistoryEntity
 import com.example.data.local.ReadingPlanDayEntity
 import com.example.data.local.ReadingPlanEntity
@@ -241,6 +242,10 @@ class SabdaViewModel(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
+    val prayers: StateFlow<List<PrayerEntity>> = repository.prayers.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+    )
+
     val audioState: StateFlow<AudioPlaybackState> = audioPlayer.state
 
     val todayDevotion: StateFlow<DevotionEntity?> = devotions.map { list ->
@@ -273,7 +278,7 @@ class SabdaViewModel(
             delay(650)
 
             _loadingProgress.value = 0.86f
-            _loadingMessage.value = "Menyusun renungan & ayat hari ini…"
+            _loadingMessage.value = "Menyusun kumpulan doa & kisah Alkitab…"
             refreshVerseOfDay(prefs.selectedVersion)
             delay(550)
 
@@ -364,6 +369,35 @@ class SabdaViewModel(
         viewModelScope.launch {
             repository.markDevotionRead(devotionId, isRead)
             _activeDevotion.value = _activeDevotion.value?.takeIf { it.id == devotionId }?.copy(isRead = isRead)
+        }
+    }
+
+    fun togglePrayerFavorite(prayer: PrayerEntity) {
+        viewModelScope.launch {
+            repository.setPrayerFavorite(prayer.id, !prayer.isFavorite)
+            emitMessage(if (!prayer.isFavorite) "Doa disimpan ke favorit" else "Dihapus dari favorit")
+        }
+    }
+
+    fun sayAmen(prayer: PrayerEntity) {
+        viewModelScope.launch {
+            repository.incrementPrayerAmen(prayer.id)
+            emitMessage("Amin! Doa ini telah didoakan (${prayer.amenCount + 1}x)")
+        }
+    }
+
+    fun addCustomPrayer(title: String, category: String, verseRef: String, body: String) {
+        viewModelScope.launch {
+            if (title.isBlank() || body.isBlank()) return@launch
+            repository.addCustomPrayer(title, category, verseRef, body)
+            emitMessage("Doa pribadi berhasil disimpan")
+        }
+    }
+
+    fun deleteCustomPrayer(prayerId: Long) {
+        viewModelScope.launch {
+            repository.deletePrayer(prayerId)
+            emitMessage("Doa dihapus")
         }
     }
 

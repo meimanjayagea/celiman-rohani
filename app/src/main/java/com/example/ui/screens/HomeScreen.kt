@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.local.DevotionEntity
+import com.example.data.local.PrayerEntity
 import com.example.data.local.ReadingPlanDayEntity
 import com.example.data.local.ReadingPlanEntity
 import com.example.ui.VerseOfDayUi
@@ -81,12 +82,14 @@ fun HomeScreen(
     verseOfDay: VerseOfDayUi?,
     isVerseOfDayFavorite: Boolean,
     todayDevotion: DevotionEntity?,
+    featuredPrayers: List<PrayerEntity>,
     firstPlan: ReadingPlanEntity?,
     firstPlanDays: List<ReadingPlanDayEntity>,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenLastRead: () -> Unit,
     onOpenDevotion: (DevotionEntity) -> Unit,
+    onOpenPrayers: () -> Unit,
     onListenVerseOfDay: () -> Unit,
     onToggleFavoriteVerseOfDay: () -> Unit,
     onCompareVerseOfDay: () -> Unit,
@@ -206,8 +209,8 @@ fun HomeScreen(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0x220E1813),
-                                            Color(0xB80E1813)
+                                            Color(0x2A070B14),
+                                            Color(0xD2070B14)
                                         )
                                     )
                                 )
@@ -218,13 +221,14 @@ fun HomeScreen(
                                 .padding(18.dp)
                         ) {
                             Surface(
-                                color = Color(0xCCFFFFFF),
+                                color = Color(0xCC0A2E47),
+                                border = BorderStroke(1.dp, Color(0xAA00D4FF)),
                                 shape = RoundedCornerShape(999.dp)
                             ) {
                                 Text(
                                     text = "${stringResource(R.string.home_devotion_daily)} • ${todayDevotion.themeTag}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFF1E3A2F),
+                                    color = Color(0xFFBDF2FF),
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
@@ -232,22 +236,24 @@ fun HomeScreen(
                             Text(
                                 text = todayDevotion.title,
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = Color(0xFFFBF8F2),
+                                color = Color(0xFFECF4FF),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Spacer(Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = stringResource(R.string.action_read_now),
+                                    text = if (todayDevotion.referenceLabel.isNotBlank()) {
+                                        "${todayDevotion.referenceLabel} • Baca Kisah"
+                                    } else stringResource(R.string.action_read_now),
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = Color(0xFFEBD2A4)
+                                    color = Color(0xFF00D4FF)
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                     contentDescription = null,
-                                    tint = Color(0xFFEBD2A4),
+                                    tint = Color(0xFF00D4FF),
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -420,6 +426,71 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.action_continue_reading),
                         tint = MaterialTheme.colorScheme.primary
                     )
+                }
+            }
+        }
+
+        // Featured Prayers Shelf
+        if (featuredPrayers.isNotEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Kumpulan Doa Pilihan",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        TextButton(onClick = onOpenPrayers) {
+                            Text("Lihat Semua")
+                        }
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(featuredPrayers.take(6), key = { it.id }) { prayer ->
+                            Surface(
+                                onClick = onOpenPrayers,
+                                shape = RoundedCornerShape(18.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(
+                                    1.dp,
+                                    Brush.linearGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
+                                        )
+                                    )
+                                ),
+                                modifier = Modifier.width(210.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(14.dp)) {
+                                    Text(
+                                        text = prayer.category.uppercase(),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = prayer.title,
+                                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = LoraFontFamily),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = prayer.body,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

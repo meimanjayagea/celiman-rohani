@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.local.seed.BibleCatalogSeed
 import com.example.data.local.seed.DevotionAndPlanSeed
 import com.example.data.local.seed.NewTestamentSeed
 import com.example.data.local.seed.OldTestamentSeed
+import com.example.data.local.seed.PrayerAndStorySeed
 import com.example.data.local.seed.RegionalLanguagesSeed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,9 +28,10 @@ import kotlinx.coroutines.launch
         ReadingHistoryEntity::class,
         ReadingPlanEntity::class,
         ReadingPlanDayEntity::class,
-        DevotionEntity::class
+        DevotionEntity::class,
+        PrayerEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class SabdaDatabase : RoomDatabase() {
@@ -55,8 +58,11 @@ abstract class SabdaDatabase : RoomDatabase() {
             activity.insertPlans(DevotionAndPlanSeed.plans)
             activity.insertPlanDays(DevotionAndPlanSeed.planDays)
         }
-        if (activity.getDevotionCountSync() == 0) {
-            activity.insertDevotions(DevotionAndPlanSeed.devotions)
+        if (activity.getDevotionCountSync() < PrayerAndStorySeed.storyDevotions.size) {
+            activity.insertDevotions(PrayerAndStorySeed.storyDevotions)
+        }
+        if (activity.getPrayerCountSync() == 0) {
+            activity.insertPrayers(PrayerAndStorySeed.prayers)
         }
     }
 
@@ -66,6 +72,35 @@ abstract class SabdaDatabase : RoomDatabase() {
 
         private val seedScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE devotions ADD COLUMN story_character TEXT NOT NULL DEFAULT ''"
+                )
+                db.execSQL(
+                    "ALTER TABLE devotions ADD COLUMN reference_label TEXT NOT NULL DEFAULT ''"
+                )
+                db.execSQL(
+                    "ALTER TABLE devotions ADD COLUMN moral_lesson TEXT NOT NULL DEFAULT ''"
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS prayers (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        title TEXT NOT NULL,
+                        category TEXT NOT NULL,
+                        verse_ref TEXT NOT NULL,
+                        body TEXT NOT NULL,
+                        is_favorite INTEGER NOT NULL DEFAULT 0,
+                        is_custom INTEGER NOT NULL DEFAULT 0,
+                        amen_count INTEGER NOT NULL DEFAULT 0,
+                        created_at INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): SabdaDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -73,6 +108,7 @@ abstract class SabdaDatabase : RoomDatabase() {
                     SabdaDatabase::class.java,
                     "sabda_offline_bible.db"
                 )
+                    .addMigrations(MIGRATION_1_2)
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
