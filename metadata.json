@@ -1,0 +1,6 @@
+{
+  "name": "Sabda",
+  "description": "Aplikasi Alkitab digital offline lengkap (TB, TL, BIS, KJV) dengan pencarian cepat, catatan, penanda, renungan harian, audio firman, rencana bacaan, pengingat pagi, dan kartu berbagi ayat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
